@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🙋 Volunteers</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ Add Volunteer</button>
+  <p>Manage volunteers who pick up and deliver food from donors to NGOs.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Vehicle</th>
+          <th>Status</th>
+          <th>Assigned NGO</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (volunteers.length > 0) { %>
+          <% volunteers.forEach(v => { %>
+            <tr>
+              <td><%= v.volunteer_id %></td>
+              <td><%= v.name %></td>
+              <td><%= v.phone || '—' %></td>
+              <td><%= v.vehicle_type || '—' %></td>
+              <td>
+                <% if (v.availability_status === 'Available') { %>
+                  <span class="badge badge-green">Available</span>
+                <% } else if (v.availability_status === 'Busy') { %>
+                  <span class="badge badge-orange">Busy</span>
+                <% } else { %>
+                  <span class="badge badge-red">Offline</span>
+                <% } %>
+              </td>
+              <td><%= v.ngo_name || '—' %></td>
+              <td>
+                <form action="/volunteers/delete/<%= v.volunteer_id %>" method="POST" class="delete-form" onsubmit="return confirm('Delete this volunteer?')">
+                  <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><span class="icon">📭</span><p>No volunteers registered yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>Add Volunteer <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">&times;</button></h2>
+    <form action="/volunteers" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Rahul Menon">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="e.g. 7654321000">
+        </div>
+        <div class="form-group">
+          <label>Vehicle Type</label>
+          <select name="vehicle_type">
+            <option value="Bike">Bike</option>
+            <option value="Car">Car</option>
+            <option value="Van">Van</option>
+            <option value="Auto">Auto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Availability</label>
+          <select name="availability_status">
+            <option value="Available">Available</option>
+            <option value="Busy">Busy</option>
+            <option value="Offline">Offline</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Assigned NGO</label>
+          <select name="ngo_id">
+            <option value="">None</option>
+            <% ngos.forEach(n => { %>
+              <option value="<%= n.ngo_id %>"><%= n.ngo_name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">✅ Add Volunteer</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,187 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🔍 SQL Queries Demo</h1>
+  <p>Live demonstration of DBMS concepts — aggregate functions, subqueries, joins, views, and triggers.</p>
+</div>
+
+<!-- Aggregate Functions -->
+<div class="glass-card">
+  <h2>📊 Aggregate Functions</h2>
+  <div class="two-col">
+    <div class="query-section">
+      <h3>Total Food Quantity (SUM)</h3>
+      <div class="query-code">SELECT SUM(quantity) AS Total_Food FROM Food_Item;</div>
+      <div class="query-result">Total Food: <%= totalFood.Total_Food || 0 %></div>
+    </div>
+    <div class="query-section">
+      <h3>Maximum Food Quantity (MAX)</h3>
+      <div class="query-code">SELECT MAX(quantity) AS Max_Food FROM Food_Item;</div>
+      <div class="query-result">Max Food: <%= maxFood.Max_Food || 0 %></div>
+    </div>
+    <div class="query-section">
+      <h3>Average Food Quantity (AVG)</h3>
+      <div class="query-code">SELECT ROUND(AVG(quantity), 2) AS Avg_Food FROM Food_Item;</div>
+      <div class="query-result">Avg Food: <%= avgFood.Avg_Food || 0 %></div>
+    </div>
+    <div class="query-section">
+      <h3>Total NGOs (COUNT)</h3>
+      <div class="query-code">SELECT COUNT(*) AS Total_NGOs FROM NGO;</div>
+      <div class="query-result">Total NGOs: <%= totalNGOs.Total_NGOs || 0 %></div>
+    </div>
+  </div>
+</div>
+
+<!-- Set Operations -->
+<div class="glass-card">
+  <h2>🔗 Set Operations (UNION)</h2>
+  <div class="query-section">
+    <h3>Cities with Donors or NGOs</h3>
+    <div class="query-code">SELECT city, 'Donor' AS source FROM Donor
+UNION
+SELECT city, 'NGO' AS source FROM NGO;</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>City</th><th>Source</th></tr></thead>
+        <tbody>
+          <% unionCities.forEach(c => { %>
+            <tr><td><%= c.city %></td><td><span class="badge badge-blue"><%= c.source %></span></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Subqueries -->
+<div class="glass-card">
+  <h2>🧩 Subqueries</h2>
+  <div class="two-col">
+    <div class="query-section">
+      <h3>Donors Above Average Quantity</h3>
+      <div class="query-code">SELECT donor_name FROM Donor
+WHERE donor_id IN (
+  SELECT donor_id FROM Food_Item
+  WHERE quantity > (SELECT AVG(quantity) FROM Food_Item)
+);</div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Donor Name</th></tr></thead>
+          <tbody>
+            <% aboveAvg.forEach(d => { %>
+              <tr><td><%= d.donor_name %></td></tr>
+            <% }) %>
+            <% if (aboveAvg.length === 0) { %>
+              <tr><td>No results</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="query-section">
+      <h3>NGOs That Requested Food</h3>
+      <div class="query-code">SELECT ngo_name FROM NGO
+WHERE ngo_id IN (SELECT ngo_id FROM Pickup_Request);</div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>NGO Name</th></tr></thead>
+          <tbody>
+            <% ngoRequested.forEach(n => { %>
+              <tr><td><%= n.ngo_name %></td></tr>
+            <% }) %>
+            <% if (ngoRequested.length === 0) { %>
+              <tr><td>No results</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Joins -->
+<div class="glass-card">
+  <h2>🔀 JOIN — Food Items with Donor Details</h2>
+  <div class="query-section">
+    <div class="query-code">SELECT d.donor_name, f.food_name, f.quantity, f.food_type
+FROM Donor d JOIN Food_Item f ON d.donor_id = f.donor_id
+ORDER BY f.quantity DESC;</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Donor</th><th>Food</th><th>Qty</th><th>Type</th></tr></thead>
+        <tbody>
+          <% foodDonor.forEach(r => { %>
+            <tr>
+              <td><%= r.donor_name %></td>
+              <td><%= r.food_name %></td>
+              <td><%= r.quantity %></td>
+              <td><span class="badge <%= r.food_type === 'Veg' ? 'badge-green' : 'badge-red' %>"><%= r.food_type %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Views -->
+<div class="glass-card">
+  <h2>👁️ VIEW — Food_Donation_View</h2>
+  <div class="query-section">
+    <div class="query-code">CREATE VIEW Food_Donation_View AS
+SELECT d.donor_name, d.donor_type, d.city, f.food_name, f.quantity, f.food_type, f.expiry_time, f.status
+FROM Donor d JOIN Food_Item f ON d.donor_id = f.donor_id;
+
+SELECT * FROM Food_Donation_View;</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Donor</th><th>Type</th><th>City</th><th>Food</th><th>Qty</th><th>Food Type</th><th>Status</th></tr></thead>
+        <tbody>
+          <% viewData.forEach(r => { %>
+            <tr>
+              <td><%= r.donor_name %></td>
+              <td><%= r.donor_type %></td>
+              <td><%= r.donor_city %></td>
+              <td><%= r.food_name %></td>
+              <td><%= r.quantity %></td>
+              <td><%= r.food_type %></td>
+              <td><span class="badge badge-green"><%= r.food_status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Triggers -->
+<div class="glass-card">
+  <h2>⚡ Triggers — Request Log</h2>
+  <div class="query-section">
+    <div class="query-code">-- Trigger: log_request
+-- AFTER INSERT ON Pickup_Request, logs request_id and timestamp
+CREATE TRIGGER log_request AFTER INSERT ON Pickup_Request
+FOR EACH ROW INSERT INTO Request_Log VALUES (NEW.request_id, NOW());
+
+SELECT * FROM Request_Log;</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Log ID</th><th>Request ID</th><th>Logged At</th></tr></thead>
+        <tbody>
+          <% requestLog.forEach(r => { %>
+            <tr>
+              <td><%= r.log_id %></td>
+              <td><%= r.request_id %></td>
+              <td><%= r.logged_at ? new Date(r.logged_at).toLocaleString('en-IN') : '—' %></td>
+            </tr>
+          <% }) %>
+          <% if (requestLog.length === 0) { %>
+            <tr><td colspan="3">No logs yet</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

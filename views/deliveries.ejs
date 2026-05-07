@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🚚 Delivery Status</h1>
+  <p>Track the delivery status of all food pickups in real-time.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Delivery ID</th>
+          <th>Food</th>
+          <th>Qty</th>
+          <th>NGO</th>
+          <th>Volunteer</th>
+          <th>Current Status</th>
+          <th>Notes</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (deliveries.length > 0) { %>
+          <% deliveries.forEach(d => { %>
+            <tr>
+              <td><%= d.delivery_id %></td>
+              <td><%= d.food_name %></td>
+              <td><%= d.quantity %></td>
+              <td><%= d.ngo_name %></td>
+              <td><%= d.volunteer_name || '—' %></td>
+              <td>
+                <% if (d.current_status === 'Delivered') { %>
+                  <span class="badge badge-green">✅ Delivered</span>
+                <% } else if (d.current_status === 'In Transit') { %>
+                  <span class="badge badge-blue">🚚 In Transit</span>
+                <% } else { %>
+                  <span class="badge badge-red">❌ Failed</span>
+                <% } %>
+              </td>
+              <td><%= d.notes || '—' %></td>
+              <td><%= new Date(d.updated_at).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="8"><div class="empty-state"><span class="icon">📭</span><p>No delivery records yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

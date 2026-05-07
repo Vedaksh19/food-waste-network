@@ -1,0 +1,120 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🍱 Food Items</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ Add Food Item</button>
+  <p>Track surplus food donations with quantity, expiry time, and pickup location.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Food Name</th>
+          <th>Donor</th>
+          <th>Type</th>
+          <th>Quantity</th>
+          <th>Expiry Time</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (food.length > 0) { %>
+          <% food.forEach(f => { %>
+            <% const expiry = new Date(f.expiry_time); const now = new Date(); const hoursLeft = (expiry - now) / 3600000; %>
+            <tr>
+              <td><%= f.food_id %></td>
+              <td><%= f.food_name %></td>
+              <td><%= f.donor_name %></td>
+              <td>
+                <% if (f.food_type === 'Veg') { %>
+                  <span class="badge badge-green">🥬 Veg</span>
+                <% } else { %>
+                  <span class="badge badge-red">🍗 Non-Veg</span>
+                <% } %>
+              </td>
+              <td><%= f.quantity %></td>
+              <td>
+                <span class="<%= hoursLeft < 0 ? 'expiry-danger' : hoursLeft < 3 ? 'expiry-warning' : 'expiry-ok' %>">
+                  <%= expiry.toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) %>
+                  <% if (hoursLeft < 0) { %> (Expired)<% } else if (hoursLeft < 3) { %> (<%= Math.round(hoursLeft) %>h left)<% } %>
+                </span>
+              </td>
+              <td><%= f.pickup_location || '—' %></td>
+              <td>
+                <% if (f.status === 'Available') { %>
+                  <span class="badge badge-green">Available</span>
+                <% } else if (f.status === 'Requested') { %>
+                  <span class="badge badge-blue">Requested</span>
+                <% } else if (f.status === 'Picked Up') { %>
+                  <span class="badge badge-purple">Picked Up</span>
+                <% } else { %>
+                  <span class="badge badge-red">Expired</span>
+                <% } %>
+              </td>
+              <td>
+                <form action="/food/delete/<%= f.food_id %>" method="POST" class="delete-form" onsubmit="return confirm('Delete this food item?')">
+                  <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="9"><div class="empty-state"><span class="icon">📭</span><p>No food items registered yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>Add Food Item <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">&times;</button></h2>
+    <form action="/food" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Food Name *</label>
+          <input type="text" name="food_name" required placeholder="e.g. Rice and Curry">
+        </div>
+        <div class="form-group">
+          <label>Donor *</label>
+          <select name="donor_id" required>
+            <option value="">Select donor</option>
+            <% donors.forEach(d => { %>
+              <option value="<%= d.donor_id %>"><%= d.donor_name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Food Type *</label>
+          <select name="food_type" required>
+            <option value="Veg">🥬 Veg</option>
+            <option value="Non-Veg">🍗 Non-Veg</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity *</label>
+          <input type="number" name="quantity" required min="1" placeholder="e.g. 50">
+        </div>
+        <div class="form-group">
+          <label>Expiry Time *</label>
+          <input type="datetime-local" name="expiry_time" required>
+        </div>
+        <div class="form-group">
+          <label>Pickup Location</label>
+          <input type="text" name="pickup_location" placeholder="e.g. 12 MG Road, Chennai">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">✅ Add Food Item</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

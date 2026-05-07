@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🏢 Donors</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ Add Donor</button>
+  <p>Manage restaurants, hotels, and event organizers who donate surplus food.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>City</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (donors.length > 0) { %>
+          <% donors.forEach(d => { %>
+            <tr>
+              <td><%= d.donor_id %></td>
+              <td><%= d.donor_name %></td>
+              <td><span class="badge badge-blue"><%= d.donor_type %></span></td>
+              <td><%= d.phone || '—' %></td>
+              <td><%= d.address || '—' %></td>
+              <td><%= d.city || '—' %></td>
+              <td>
+                <form action="/donors/delete/<%= d.donor_id %>" method="POST" class="delete-form" onsubmit="return confirm('Delete this donor? All their food items will also be deleted.')">
+                  <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><span class="icon">📭</span><p>No donors registered yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>Add New Donor <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">&times;</button></h2>
+    <form action="/donors" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Donor Name *</label>
+          <input type="text" name="donor_name" required placeholder="e.g. Grand Palace Hotel">
+        </div>
+        <div class="form-group">
+          <label>Donor Type *</label>
+          <select name="donor_type" required>
+            <option value="">Select type</option>
+            <option value="Hotel">Hotel</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Event Hall">Event Hall</option>
+            <option value="Catering">Catering</option>
+            <option value="Individual">Individual</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="e.g. 9876543210">
+        </div>
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" name="city" placeholder="e.g. Chennai">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem">
+        <label>Address</label>
+        <input type="text" name="address" placeholder="e.g. 12 MG Road">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">✅ Add Donor</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

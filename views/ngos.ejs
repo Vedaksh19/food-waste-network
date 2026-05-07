@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>🤝 NGOs</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ Add NGO</button>
+  <p>Manage NGOs that request and redistribute surplus food to communities.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>NGO Name</th>
+          <th>Contact Person</th>
+          <th>Phone</th>
+          <th>City</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (ngos.length > 0) { %>
+          <% ngos.forEach(n => { %>
+            <tr>
+              <td><%= n.ngo_id %></td>
+              <td><%= n.ngo_name %></td>
+              <td><%= n.contact_person || '—' %></td>
+              <td><%= n.phone || '—' %></td>
+              <td><%= n.city || '—' %></td>
+              <td>
+                <form action="/ngos/delete/<%= n.ngo_id %>" method="POST" class="delete-form" onsubmit="return confirm('Delete this NGO?')">
+                  <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="6"><div class="empty-state"><span class="icon">📭</span><p>No NGOs registered yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>Add New NGO <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">&times;</button></h2>
+    <form action="/ngos" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>NGO Name *</label>
+          <input type="text" name="ngo_name" required placeholder="e.g. Helping Hands Foundation">
+        </div>
+        <div class="form-group">
+          <label>Contact Person</label>
+          <input type="text" name="contact_person" placeholder="e.g. Rajesh Kumar">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="e.g. 8765432100">
+        </div>
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" name="city" placeholder="e.g. Chennai">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">✅ Add NGO</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

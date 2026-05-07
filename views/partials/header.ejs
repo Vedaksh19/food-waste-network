@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Food Waste Redistribution Network - Connect surplus food donors with NGOs and volunteers">
+  <title>Food Waste Redistribution Network</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <span class="icon">🍽️</span>
+      <span>FWRN</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="<%= page === 'dashboard' ? 'active' : '' %>">📊 Dashboard</a>
+      <a href="/donors" class="<%= page === 'donors' ? 'active' : '' %>">🏢 Donors</a>
+      <a href="/ngos" class="<%= page === 'ngos' ? 'active' : '' %>">🤝 NGOs</a>
+      <a href="/volunteers" class="<%= page === 'volunteers' ? 'active' : '' %>">🙋 Volunteers</a>
+      <a href="/food" class="<%= page === 'food' ? 'active' : '' %>">🍱 Food Items</a>
+      <a href="/requests" class="<%= page === 'requests' ? 'active' : '' %>">📋 Requests</a>
+      <a href="/deliveries" class="<%= page === 'deliveries' ? 'active' : '' %>">🚚 Deliveries</a>
+    </div>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <div class="nav-user-area">
+        <span class="nav-user-badge"><%= user.user_type === 'donor' ? '🏢' : user.user_type === 'ngo' ? '🤝' : '🙋' %> <%= user.full_name %></span>
+        <a href="/logout" class="nav-auth-btn nav-logout-btn">Logout</a>
+      </div>
+    <% } else { %>
+      <a href="/login" class="nav-auth-btn <%= page === 'login' || page === 'signup' ? 'active' : '' %>">🔐 Login / Sign Up</a>
+    <% } %>
+  </nav>
+  <div class="main-content">
+    <% if (success) { %>
+      <div class="alert alert-success">✅ <%- success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error">❌ <%- error %></div>
+    <% } %>

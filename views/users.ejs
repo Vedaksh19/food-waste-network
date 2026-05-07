@@ -1,0 +1,151 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>👤 User Dashboard</h1>
+  <p>Overview of all registered users — Donors, NGOs, and Volunteers — and their activity.</p>
+</div>
+
+<!-- User Type Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-icon">🏢</span>
+    <div class="stat-value"><%= donors.length %></div>
+    <div class="stat-label">Donors</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🤝</span>
+    <div class="stat-value"><%= ngos.length %></div>
+    <div class="stat-label">NGOs</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🙋</span>
+    <div class="stat-value"><%= volunteers.length %></div>
+    <div class="stat-label">Volunteers</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">👥</span>
+    <div class="stat-value"><%= donors.length + ngos.length + volunteers.length %></div>
+    <div class="stat-label">Total Users</div>
+  </div>
+</div>
+
+<!-- Donors Section -->
+<div class="glass-card">
+  <h2>🏢 Donors & Their Contributions</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Donor Name</th>
+          <th>Type</th>
+          <th>Phone</th>
+          <th>City</th>
+          <th>Items Donated</th>
+          <th>Total Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (donors.length > 0) { %>
+          <% donors.forEach(d => { %>
+            <tr>
+              <td><%= d.donor_id %></td>
+              <td><%= d.donor_name %></td>
+              <td><span class="badge badge-blue"><%= d.donor_type %></span></td>
+              <td><%= d.phone || '—' %></td>
+              <td><%= d.city || '—' %></td>
+              <td><span class="badge badge-teal"><%= d.food_count %> items</span></td>
+              <td><%= d.total_qty || 0 %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><p>No donors registered</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- NGOs Section -->
+<div class="glass-card">
+  <h2>🤝 NGOs & Their Requests</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>NGO Name</th>
+          <th>Contact Person</th>
+          <th>Phone</th>
+          <th>City</th>
+          <th>Requests Made</th>
+          <th>Delivered</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (ngos.length > 0) { %>
+          <% ngos.forEach(n => { %>
+            <tr>
+              <td><%= n.ngo_id %></td>
+              <td><%= n.ngo_name %></td>
+              <td><%= n.contact_person || '—' %></td>
+              <td><%= n.phone || '—' %></td>
+              <td><%= n.city || '—' %></td>
+              <td><span class="badge badge-orange"><%= n.request_count %> requests</span></td>
+              <td><span class="badge badge-green"><%= n.delivered_count %> delivered</span></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><p>No NGOs registered</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Volunteers Section -->
+<div class="glass-card">
+  <h2>🙋 Volunteers & Their Activity</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Vehicle</th>
+          <th>Status</th>
+          <th>Assigned NGO</th>
+          <th>Pickups Handled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (volunteers.length > 0) { %>
+          <% volunteers.forEach(v => { %>
+            <tr>
+              <td><%= v.volunteer_id %></td>
+              <td><%= v.name %></td>
+              <td><%= v.phone || '—' %></td>
+              <td><%= v.vehicle_type || '—' %></td>
+              <td>
+                <% if (v.availability_status === 'Available') { %>
+                  <span class="badge badge-green">Available</span>
+                <% } else if (v.availability_status === 'Busy') { %>
+                  <span class="badge badge-orange">Busy</span>
+                <% } else { %>
+                  <span class="badge badge-red">Offline</span>
+                <% } %>
+              </td>
+              <td><%= v.ngo_name || '—' %></td>
+              <td><span class="badge badge-purple"><%= v.pickup_count %> pickups</span></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7"><div class="empty-state"><p>No volunteers registered</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

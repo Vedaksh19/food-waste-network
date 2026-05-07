@@ -1,0 +1,141 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+  <h1>Food Waste Redistribution Network</h1>
+  <p>Connecting surplus food donors with NGOs and volunteers to reduce waste and feed communities.</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-icon">🏢</span>
+    <div class="stat-value"><%= stats.donors %></div>
+    <div class="stat-label">Donors</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🤝</span>
+    <div class="stat-value"><%= stats.ngos %></div>
+    <div class="stat-label">NGOs</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🙋</span>
+    <div class="stat-value"><%= stats.volunteers %></div>
+    <div class="stat-label">Volunteers</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🍱</span>
+    <div class="stat-value"><%= stats.totalQuantity %></div>
+    <div class="stat-label">Total Food Qty</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">✅</span>
+    <div class="stat-value"><%= stats.availableFood %></div>
+    <div class="stat-label">Available Items</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">⏳</span>
+    <div class="stat-value"><%= stats.pendingRequests %></div>
+    <div class="stat-label">Pending Requests</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🚚</span>
+    <div class="stat-value"><%= stats.delivered %></div>
+    <div class="stat-label">Delivered</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">📊</span>
+    <div class="stat-value"><%= stats.avgQuantity %></div>
+    <div class="stat-label">Avg Quantity</div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="two-col">
+  <div class="glass-card">
+    <h2>🍱 Recent Food Donations</h2>
+    <% if (recentFood.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Food</th>
+              <th>Donor</th>
+              <th>Qty</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentFood.forEach(f => { %>
+              <tr>
+                <td><%= f.food_name %></td>
+                <td><%= f.donor_name %></td>
+                <td><%= f.quantity %></td>
+                <td>
+                  <% if (f.status === 'Available') { %>
+                    <span class="badge badge-green">Available</span>
+                  <% } else if (f.status === 'Requested') { %>
+                    <span class="badge badge-blue">Requested</span>
+                  <% } else if (f.status === 'Picked Up') { %>
+                    <span class="badge badge-purple">Picked Up</span>
+                  <% } else { %>
+                    <span class="badge badge-red">Expired</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <span class="icon">📭</span>
+        <p>No food donations yet</p>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="glass-card">
+    <h2>📋 Recent Pickup Requests</h2>
+    <% if (recentRequests.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Food</th>
+              <th>NGO</th>
+              <th>Volunteer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentRequests.forEach(r => { %>
+              <tr>
+                <td><%= r.food_name %></td>
+                <td><%= r.ngo_name %></td>
+                <td><%= r.volunteer_name || '—' %></td>
+                <td>
+                  <% if (r.status === 'Pending') { %>
+                    <span class="badge badge-orange">Pending</span>
+                  <% } else if (r.status === 'Assigned') { %>
+                    <span class="badge badge-blue">Assigned</span>
+                  <% } else if (r.status === 'Delivered') { %>
+                    <span class="badge badge-green">Delivered</span>
+                  <% } else { %>
+                    <span class="badge badge-red"><%= r.status %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <span class="icon">📭</span>
+        <p>No requests yet</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

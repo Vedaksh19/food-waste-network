@@ -1,0 +1,132 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>📋 Pickup Requests</h1>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('active')">+ New Request</button>
+  <p>Manage food pickup requests — assign volunteers, update statuses, and track deliveries.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Food</th>
+          <th>Qty</th>
+          <th>NGO</th>
+          <th>Volunteer</th>
+          <th>Pickup Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (requests.length > 0) { %>
+          <% requests.forEach(r => { %>
+            <tr>
+              <td><%= r.request_id %></td>
+              <td><%= r.food_name %> <span class="badge badge-teal" style="margin-left:4px"><%= r.food_type %></span></td>
+              <td><%= r.quantity %></td>
+              <td><%= r.ngo_name %></td>
+              <td><%= r.volunteer_name || '<span class="badge badge-orange">Unassigned</span>' %></td>
+              <td><%= r.pickup_time ? new Date(r.pickup_time).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : '—' %></td>
+              <td>
+                <% if (r.status === 'Pending') { %>
+                  <span class="badge badge-orange">⏳ Pending</span>
+                <% } else if (r.status === 'Assigned') { %>
+                  <span class="badge badge-blue">👤 Assigned</span>
+                <% } else if (r.status === 'Picked Up') { %>
+                  <span class="badge badge-purple">📦 Picked Up</span>
+                <% } else if (r.status === 'Delivered') { %>
+                  <span class="badge badge-green">✅ Delivered</span>
+                <% } else { %>
+                  <span class="badge badge-red">❌ Cancelled</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (r.status !== 'Delivered' && r.status !== 'Cancelled') { %>
+                  <form action="/requests/<%= r.request_id %>/status" method="POST" class="status-form">
+                    <select name="status">
+                      <% if (r.status === 'Pending') { %>
+                        <option value="Assigned">Assign</option>
+                        <option value="Cancelled">Cancel</option>
+                      <% } else if (r.status === 'Assigned') { %>
+                        <option value="Picked Up">Picked Up</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancel</option>
+                      <% } else if (r.status === 'Picked Up') { %>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancel</option>
+                      <% } %>
+                    </select>
+                    <% if (r.status === 'Pending') { %>
+                      <select name="volunteer_id" style="max-width:120px">
+                        <option value="">Volunteer</option>
+                        <% volunteers.forEach(v => { %>
+                          <option value="<%= v.volunteer_id %>"><%= v.name %></option>
+                        <% }) %>
+                      </select>
+                    <% } %>
+                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                  </form>
+                <% } else { %>
+                  <span style="color: var(--text-muted); font-size:0.8rem">Completed</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="8"><div class="empty-state"><span class="icon">📭</span><p>No pickup requests yet</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>New Pickup Request <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('active')">&times;</button></h2>
+    <form action="/requests" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Food Item *</label>
+          <select name="food_id" required>
+            <option value="">Select available food</option>
+            <% availableFood.forEach(f => { %>
+              <option value="<%= f.food_id %>"><%= f.food_name %> — <%= f.donor_name %> (Qty: <%= f.quantity %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>NGO *</label>
+          <select name="ngo_id" required>
+            <option value="">Select NGO</option>
+            <% ngos.forEach(n => { %>
+              <option value="<%= n.ngo_id %>"><%= n.ngo_name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Volunteer (optional)</label>
+          <select name="volunteer_id">
+            <option value="">Assign later</option>
+            <% volunteers.forEach(v => { %>
+              <option value="<%= v.volunteer_id %>"><%= v.name %> (<%= v.vehicle_type %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pickup Time</label>
+          <input type="datetime-local" name="pickup_time">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">✅ Create Request</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

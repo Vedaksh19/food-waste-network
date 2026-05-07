@@ -1,0 +1,17 @@
+{
+  "name": "food-waste-redistribution-network",
+  "version": "1.0.0",
+  "description": "Food Waste Redistribution Network - DBMS Mini Project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-session": "^1.19.0",
+    "mysql2": "^3.11.0"
+  }
+}
